@@ -1,0 +1,46 @@
+---
+- name: production setup
+  hosts: all
+  become: yes
+ 
+  vars:
+    packages:
+      - git
+      - curl
+      - vim
+  
+  tasks:
+    - name: Install required packages
+      apt:
+        name: "{{ item }}"
+        state: present
+        update_cache: yes
+      loop: "{{ packages }}"
+
+    - name: Create 3 user
+      user:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - app1
+        - app2
+        - app3
+
+    - name: Create directory
+      file:
+        path: /opt/project
+        state: directory
+        mode: '0755'
+
+    - name: show OS
+      debug:
+        msg: "This server runs {{ ansible_distribution }} version {{ ansible_distribution_version }}"
+    
+    - name: Install nginx only if  OS is Ubuntu 
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+      when: ansible_distribution == "Ubuntu"
+
+    
